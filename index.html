@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>출근관리시스템</title>
+<style>
+  :root {
+    --bg: #F6F7F9;
+    --surface: #FFFFFF;
+    --surface-2: #EEF1F5;
+    --ink: #171A20;
+    --ink-muted: #646B78;
+    --line: #DFE4EC;
+    --accent: #002C5F;
+    --accent-soft: #EAF2FA;
+    --accent-ink: #FFFFFF;
+    --ok: #1E7E56;
+    --ok-soft: #E8F6EF;
+    --warn: #C93B3B;
+    --warn-soft: #FDECEC;
+    --remote: #5C49C6;
+    --remote-soft: #F0EEFC;
+    --shadow: 0 2px 10px rgba(23, 26, 32, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317;
+      --surface: #1A1D23;
+      --surface-2: #242830;
+      --ink: #EEF1F6;
+      --ink-muted: #98A0AE;
+      --line: #2C313B;
+      --accent: #4D96E8;
+      --accent-soft: #1B2838;
+      --accent-ink: #0B1118;
+      --ok: #55C293;
+      --ok-soft: #172B23;
+      --warn: #F07373;
+      --warn-soft: #311C1E;
+      --remote: #9E8FF2;
+      --remote-soft: #242038;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 18px 16px calc(34px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .brand h1 {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 2px;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .month-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 8px;
+  }
+  .month-nav button {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .month-nav span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    min-width: 72px;
+    text-align: center;
+  }
+
+  .alert-banner {
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .alert-banner.ok { background: var(--ok-soft); color: var(--ok); }
+  .alert-banner.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 720px) {
+    .kpi-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .kpi-label { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 3px; }
+  .kpi-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-val.pos { color: var(--ok); }
+  .kpi-val.neg { color: var(--warn); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .mode-btn.active[data-mode="재택"] {
+    background: var(--remote);
+    border-color: var(--remote);
+    color: #fff;
+  }
+
+  .time-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .time-split {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .time-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    background: var(--bg);
+  }
+  .time-box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .time-box-head label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+  .time-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .time-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .btn-sub {
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-now {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .core-hint {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+  .core-hint.ok { background: var(--ok-soft); color: var(--ok); }
+  .core-hint.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .quick-stamps {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-stamp {
+    flex: 1;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .day-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    gap: 10px;
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-left { min-width: 0; }
+  .day-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .day-sub {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .badge.office { background: var(--accent-soft); color: var(--accent); }
+  .badge.remote { background: var(--remote-soft); color: var(--remote); }
+  .badge.leave { background: var(--surface-2); color: var(--ink-muted); }
+  .badge.core-warn { background: var(--warn-soft); color: var(--warn); }
+
+  .day-right {
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .day-hours {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .day-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .day-delta.pos { color: var(--ok); }
+  .day-delta.neg { color: var(--warn); }
+
+  .btn-xs {
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .holiday-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .holiday-bar input {
+    width: 68px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .footer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .tool-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-head {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding-bottom: 4px;
+  }
+  .cal-head.sun { color: var(--warn); }
+  .cal-head.sat { color: var(--accent); }
+  .cal-cell {
+    min-height: 62px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 4px 3px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .cal-cell.empty {
+    border-color: transparent;
+    background: transparent;
+    cursor: default;
+  }
+  .cal-cell.today {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .cal-cell.core-bad {
+    border-color: var(--warn);
+  }
+  .cal-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .cal-cell.sun .cal-num { color: var(--warn); }
+  .cal-cell.sat .cal-num { color: var(--accent); }
+  .cal-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+  .cal-tag.office { background: var(--accent-soft); color: var(--accent); }
+  .cal-tag.remote { background: var(--remote-soft); color: var(--remote); }
+  .cal-hm {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cal-del {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+  .cal-del.pos { color: var(--ok); }
+  .cal-del.neg { color: var(--warn); }
+
+  @media (min-width: 760px) {
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+  }
+  @media (max-width: 480px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>모비스 출근관리</h1>
+      <p>점심 12~13시 제외 · 코어 월~수 10~16 / 목·금 10~15</p>
+    </div>
+    <div class="month-nav">
+      <button id="prevMonth" aria-label="이전 달">&lsaquo;</button>
+      <span id="monthLabel">2026-12</span>
+      <button id="nextMonth" aria-label="다음 달">&rsaquo;</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">
+      <span>근무 기록 입력</span>
+      <span style="font-size:12px;color:var(--ink-muted)" id="calcPreview">실근무 8h 00m</span>
+    </div>
+
+    <div class="mode-group" id="modeGroup" style="display:grid;grid-template-columns:1fr 1fr;">
+      <button type="button" class="mode-btn active" data-mode="근무" style="text-align:center;">근무</button>
+      <button type="button" class="mode-btn" data-mode="재택" style="text-align:center;">재택</button>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label>날짜</label>
+      <input type="date" id="fDate">
+    </div>
+    <div class="time-split">
+      <div class="time-box" id="startWrap">
+        <div class="time-box-head">
+          <label for="fStart">출근 시각 (예: 08:47)</label>
+          <button type="button" class="btn-now" id="stampIn">지금 출근</button>
+        </div>
+        <div class="time-row">
+          <input type="text" id="fStart" inputmode="numeric" maxlength="5" value="" placeholder="09:00">
+          <button type="button" class="btn-sub" id="saveStartBtn">출근 저장</button>
+        </div>
+      </div>
+      <div class="time-box" id="endWrap">
+        <div class="time-box-head">
+          <label for="fEnd">퇴근 시각 (예: 18:13)</label>
+          <button type="button" class="btn-now" id="stampOut">지금 퇴근</button>
+        </div>
+        <div class="time-row">
+          <input type="text" id="fEnd" inputmode="numeric" maxlength="5" value="" placeholder="18:00">
+          <button type="button" class="btn-sub" id="saveEndBtn">퇴근 저장</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="core-hint" id="coreHint">코어타임 확인 중</div>
+
+    <button type="button" class="btn-primary" id="saveBtn">전체 기록 저장하기</button>
+  </div>
+
+  <div class="alert-banner ok" id="alertBanner">
+    <span id="alertText">기록을 입력하면 이번 달 마일리지를 계산해 드려요.</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">현재 표준 대비 마일리지</div>
+      <div class="kpi-val" id="kpiStdMileage">0h 00m</div>
+      <div class="kpi-sub" id="kpiStdSub">오늘까지 표준 0h</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">월 필수시간 대비</div>
+      <div class="kpi-val" id="kpiMonthMileage">0h 00m</div>
+      <div class="kpi-sub" id="kpiTotal">0h / 184h (0%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">기록일 기준 마일리지</div>
+      <div class="kpi-val" id="kpiMileage">0h 00m</div>
+      <div class="kpi-sub" id="kpiMileageSub">기록 완료일 기준</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">남은 평일 일평균</div>
+      <div class="kpi-val" id="kpiDaily">8h 00m</div>
+      <div class="kpi-sub" id="kpiRemainDays">남은 평일 -일</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>월간 근무 달력</span>
+      <span style="font-size:11.5px;color:var(--ink-muted)">날짜를 누르면 바로 입력·수정</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>이번 달 근무 내역</span>
+      <span style="font-size:12px;color:var(--ink-muted)" id="workdaysSummary"></span>
+    </div>
+    <div id="recordsList"></div>
+  </div>
+
+  <div class="card">
+    <div class="holiday-bar">
+      <span>이 달의 공휴일 수 (법정 필수시간에서 제외)</span>
+      <input type="number" id="holidayCount" min="0" max="15" value="0">
+    </div>
+  </div>
+
+  <div class="footer-tools">
+    <a href="#" class="tool-link" id="exportBtn">JSON 백업 저장</a>
+    <a href="prompt:출근관리 미니앱 기능이나 기준 수정하고 싶어" class="tool-link">피클에게 앱 수정 요청하기</a>
+  </div>
+</div>
+
+<div class="toast" id="toast">저장했어요</div>
+
+<script>
+(function() {
+  const PREFIX = 'worklog_';
+  const CFG_PREFIX = 'workcfg_';
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  const LUNCH_START = 12 * 60;
+  const LUNCH_END = 13 * 60;
+
+  const $ = (id) => document.getElementById(id);
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function nowTimeStr() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  let currentMonth = todayStr().slice(0, 7);
+  let selectedMode = '근무';
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  function countWeekdaysInMonth(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    const days = new Date(y, m, 0).getDate();
+    let count = 0;
+    for (let d = 1; d <= days; d++) {
+      const dow = new Date(y, m - 1, d).getDay();
+      if (dow >= 1 && dow <= 5) count++;
+    }
+    return count;
+  }
+
+  function countElapsedWeekdays(ym) {
+    const today = todayStr();
+    const curYm = today.slice(0, 7);
+    if (ym > curYm) return 0;
+    const [y, m] = ym.split('-').map(Number);
+    const days = new Date(y, m, 0).getDate();
+    const endDay = (ym === curYm) ? Number(today.slice(8, 10)) : days;
+    let count = 0;
+    for (let d = 1; d <= endDay; d++) {
+      const dow = new Date(y, m - 1, d).getDay();
+      if (dow >= 1 && dow <= 5) count++;
+    }
+    return count;
+  }
+
+  function countRemainingWeekdays(ym) {
+    const today = todayStr();
+    if (ym < today.slice(0, 7)) return 0;
+    const [y, m] = ym.split('-').map(Number);
+    const days = new Date(y, m, 0).getDate();
+    const startDay = (ym === today.slice(0, 7)) ? Number(today.slice(8, 10)) + 1 : 1;
+    let count = 0;
+    for (let d = startDay; d <= days; d++) {
+      const dow = new Date(y, m - 1, d).getDay();
+      if (dow >= 1 && dow <= 5) count++;
+    }
+    return count;
+  }
+
+  function formatTimeInput(el) {
+    const digits = el.value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length >= 3) {
+      el.value = digits.slice(0, 2) + ':' + digits.slice(2);
+    } else {
+      el.value = digits;
+    }
+  }
+
+  function timeToMin(t) {
+    if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
+    const [h, m] = t.split(':').map(Number);
+    if (h > 23 || m > 59) return null;
+    return h * 60 + m;
+  }
+
+  function calcLunchMinutes(start, end) {
+    const s = timeToMin(start);
+    const e = timeToMin(end);
+    if (s === null || e === null || e <= s) return 0;
+    return Math.max(0, Math.min(e, LUNCH_END) - Math.max(s, LUNCH_START));
+  }
+
+  function calcNetMinutes(mode, start, end) {
+    const s = timeToMin(start);
+    const e = timeToMin(end);
+    if (s === null || e === null || e <= s) return 0;
+    const lunch = calcLunchMinutes(start, end);
+    return Math.max(0, (e - s) - lunch);
+  }
+
+  function getCoreWindow(dateStr) {
+    if (!dateStr) return null;
+    const dow = new Date(dateStr + 'T00:00:00').getDay();
+    if (dow >= 1 && dow <= 3) return { label: '월~수 코어 10:00~16:00', start: 600, end: 960 };
+    if (dow === 4 || dow === 5) return { label: '목·금 코어 10:00~15:00', start: 600, end: 900 };
+    return null;
+  }
+
+  function checkCoreTime(dateStr, mode, start, end) {
+    if (mode === '연차' || mode === '반차') return { ok: true, text: `${mode}는 코어타임 예외 적용` };
+    const win = getCoreWindow(dateStr);
+    if (!win) return { ok: true, text: '주말 근무 (코어타임 없음)' };
+    const s = timeToMin(start);
+    const e = timeToMin(end);
+    if (s !== null && e === null) {
+      const okStart = s <= win.start;
+      return {
+        ok: okStart,
+        partial: true,
+        text: okStart ? `출근 코어 충족 · 퇴근 미입력 (${win.label})` : `출근 코어 초과! (${win.label})`
+      };
+    }
+    if (s === null && e !== null) {
+      const okEnd = e >= win.end;
+      return {
+        ok: okEnd,
+        partial: true,
+        text: okEnd ? `퇴근 코어 충족 · 출근 미입력 (${win.label})` : `퇴근 코어 미달! (${win.label})`
+      };
+    }
+    if (s === null && e === null) return { ok: true, pending: true, text: `${win.label}` };
+    const ok = s <= win.start && e >= win.end;
+    return {
+      ok,
+      text: ok ? `코어타임 충족 (${win.label})` : `코어타임 미충족! (${win.label})`
+    };
+  }
+
+  function fmtHM(mins, signed = false) {
+    const sign = mins < 0 ? '-' : (signed && mins > 0 ? '+' : '');
+    const abs = Math.abs(Math.round(mins));
+    const h = Math.floor(abs / 60);
+    const m = abs % 60;
+    return `${sign}${h}h ${String(m).padStart(2, '0')}m`;
+  }
+
+  function loadMonthConfig(ym) {
+    try {
+      const raw = localStorage.getItem(CFG_PREFIX + ym);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { holidays: 0 };
+  }
+
+  function loadMonthRecords(ym) {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX + ym + '-')) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.date) list.push(item);
+        } catch (e) {}
+      }
+    }
+    list.sort((a, b) => b.date.localeCompare(a.date));
+    return list;
+  }
+
+  function loadRecord(date) {
+    try {
+      const raw = localStorage.getItem(PREFIX + date);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function loadFormForDate(date) {
+    const rec = loadRecord(date);
+    if (rec) {
+      setMode(rec.mode || '근무', false);
+      $('fStart').value = rec.start || '';
+      $('fEnd').value = rec.end || '';
+    } else {
+      $('fStart').value = '';
+      $('fEnd').value = '';
+    }
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const date = $('fDate').value || todayStr();
+    const start = $('fStart').value;
+    const end = $('fEnd').value;
+    const s = timeToMin(start);
+    const e = timeToMin(end);
+    if (s !== null && e !== null) {
+      const mins = calcNetMinutes(selectedMode, start, end);
+      const lunch = calcLunchMinutes(start, end);
+      $('calcPreview').textContent = `실근무 ${fmtHM(mins)}${lunch ? ` (점심 ${lunch}분 제외)` : ''}`;
+    } else if (s !== null) {
+      $('calcPreview').textContent = `출근 ${start} (퇴근 미입력)`;
+    } else if (e !== null) {
+      $('calcPreview').textContent = `퇴근 ${end} (출근 미입력)`;
+    } else {
+      $('calcPreview').textContent = '출근·퇴근 각각 입력 가능';
+    }
+
+    const core = checkCoreTime(date, selectedMode, start, end);
+    const hint = $('coreHint');
+    hint.textContent = core.text;
+    hint.className = 'core-hint ' + (core.pending ? '' : (core.ok ? 'ok' : 'warn'));
+  }
+
+  function setMode(mode, refresh = true) {
+    selectedMode = mode;
+    document.querySelectorAll('.mode-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    const isFullLeave = mode === '연차';
+    $('startWrap').style.opacity = isFullLeave ? '0.45' : '1';
+    $('endWrap').style.opacity = isFullLeave ? '0.45' : '1';
+    if (refresh) updatePreview();
+  }
+
+  function render() {
+    $('monthLabel').textContent = currentMonth;
+    const cfg = loadMonthConfig(currentMonth);
+    $('holidayCount').value = cfg.holidays || 0;
+
+    const totalWeekdays = countWeekdaysInMonth(currentMonth);
+    const requiredDays = Math.max(0, totalWeekdays - (Number(cfg.holidays) || 0));
+    const requiredMins = requiredDays * 480;
+
+    const records = loadMonthRecords(currentMonth);
+    const workedMins = records.reduce((s, r) => s + (Number(r.netMinutes) || 0), 0);
+
+    let expectedSoFarMins = 0;
+    let completedCount = 0;
+    records.forEach((r) => {
+      const hasBoth = timeToMin(r.start) !== null && timeToMin(r.end) !== null && (Number(r.netMinutes) || 0) > 0;
+      if (hasBoth) {
+        completedCount++;
+        const dow = new Date(r.date + 'T00:00:00').getDay();
+        if (dow >= 1 && dow <= 5) expectedSoFarMins += 480;
+      }
+    });
+    const mileageMins = workedMins - expectedSoFarMins;
+
+    const remainMins = Math.max(0, requiredMins - workedMins);
+    const remainDays = Math.max(0, countRemainingWeekdays(currentMonth) - (Number(cfg.holidays) || 0));
+
+    const elapsedWeekdays = countElapsedWeekdays(currentMonth);
+    const stdSoFarDays = Math.min(requiredDays, elapsedWeekdays);
+    const stdSoFarMins = stdSoFarDays * 480;
+    const stdMileageMins = workedMins - stdSoFarMins;
+    const monthMileageMins = workedMins - requiredMins;
+
+    const stdEl = $('kpiStdMileage');
+    stdEl.textContent = fmtHM(stdMileageMins, true);
+    stdEl.className = 'kpi-val ' + (stdMileageMins < 0 ? 'neg' : 'pos');
+    $('kpiStdSub').textContent = `누적 ${fmtHM(workedMins)} / 표준 ${Math.round(stdSoFarMins / 60)}h (${stdSoFarDays}일)`;
+
+    const monthMilEl = $('kpiMonthMileage');
+    monthMilEl.textContent = fmtHM(monthMileageMins, true);
+    monthMilEl.className = 'kpi-val ' + (monthMileageMins < 0 ? 'neg' : 'pos');
+    const pct = requiredMins ? Math.min(100, Math.round((workedMins / requiredMins) * 100)) : 0;
+    $('kpiTotal').textContent = `${fmtHM(workedMins)} / ${Math.round(requiredMins / 60)}h (${pct}%)`;
+
+    const milEl = $('kpiMileage');
+    milEl.textContent = fmtHM(mileageMins, true);
+    milEl.className = 'kpi-val ' + (mileageMins < 0 ? 'neg' : 'pos');
+    $('kpiMileageSub').textContent = `완료 ${completedCount}일 기준`;
+
+    if (remainDays > 0) {
+      const avg = Math.round(remainMins / remainDays);
+      $('kpiDaily').textContent = fmtHM(avg);
+      $('kpiRemainDays').textContent = `남은 평일 ${remainDays}일`;
+    } else {
+      $('kpiDaily').textContent = remainMins > 0 ? fmtHM(remainMins) : '완료';
+      $('kpiRemainDays').textContent = remainMins > 0 ? '추가 근무 필요' : '필수시간 달성';
+    }
+
+    const coreIssues = records.filter((r) => !checkCoreTime(r.date, r.mode, r.start, r.end).ok).length;
+    const banner = $('alertBanner');
+    const alertText = $('alertText');
+    if (!records.length || completedCount === 0) {
+      banner.className = 'alert-banner ok';
+      alertText.textContent = `${currentMonth} 법정 필수시간은 ${Math.round(requiredMins / 60)}시간(평일 ${requiredDays}일)이에요. (점심 12~13시 자동 제외)`;
+    } else if (mileageMins < 0 || coreIssues > 0) {
+      banner.className = 'alert-banner warn';
+      const parts = [];
+      if (mileageMins < 0) {
+        const avgText = remainDays > 0 ? ` 남은 ${remainDays}일간 하루 평균 ${fmtHM(remainMins / remainDays)} 필요.` : '';
+        parts.push(`마일리지 ${fmtHM(mileageMins, true)} 상태예요.${avgText}`);
+      }
+      if (coreIssues > 0) parts.push(`코어타임 미충족 ${coreIssues}건 확인 필요.`);
+      alertText.textContent = parts.join(' ');
+    } else {
+      banner.className = 'alert-banner ok';
+      alertText.textContent = `마일리지 ${fmtHM(mileageMins, true)} · 코어타임 모두 충족 중이에요.`;
+    }
+
+    const officeCnt = records.filter((r) => r.mode === '근무').length;
+    const remoteCnt = records.filter((r) => r.mode === '재택').length;
+    $('workdaysSummary').textContent = `출근 ${officeCnt} · 재택 ${remoteCnt}`;
+
+    renderCalendar(records);
+
+    const listEl = $('recordsList');
+    if (!records.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:24px 10px;color:var(--ink-muted);font-size:13.5px;">이번 달 기록이 아직 없어요.<br>오늘 출근·재택 기록부터 남겨 보세요!</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    records.forEach((r) => {
+      const d = new Date(r.date + 'T00:00:00');
+      const dow = WEEKDAYS[d.getDay()];
+      const isWeekday = d.getDay() >= 1 && d.getDay() <= 5;
+      const hasStart = timeToMin(r.start) !== null;
+      const hasEnd = timeToMin(r.end) !== null;
+      const isComplete = hasStart && hasEnd && (Number(r.netMinutes) || 0) > 0;
+      const delta = isComplete ? (r.netMinutes - (isWeekday ? 480 : 0)) : 0;
+      const badgeCls = r.mode === '재택' ? 'remote' : (r.mode === '근무' ? 'office' : 'leave');
+      const core = checkCoreTime(r.date, r.mode, r.start, r.end);
+      const lunchMin = isComplete ? calcLunchMinutes(r.start, r.end) : 0;
+
+      const timeText = isComplete
+        ? `${r.start} ~ ${r.end} (점심 ${lunchMin}분 제외)`
+        : `${hasStart ? r.start : '(출근 미입력)'} ~ ${hasEnd ? r.end : '(퇴근 미입력)'}`;
+
+      const rightHtml = isComplete
+        ? `
+          <div>
+            <div class="day-hours">${fmtHM(r.netMinutes)}</div>
+            <div class="day-delta ${delta < 0 ? 'neg' : 'pos'}">${fmtHM(delta, true)}</div>
+          </div>`
+        : `
+          <div>
+            <div class="day-hours" style="color:var(--ink-muted);font-size:12px;">${hasStart ? '출근 기록됨' : '퇴근 기록됨'}</div>
+          </div>`;
+
+      const row = document.createElement('div');
+      row.className = 'day-row';
+      row.innerHTML = `
+        <div class="day-left">
+          <div class="day-date">
+            <span>${r.date.slice(5)} (${dow})</span>
+            <span class="badge ${badgeCls}">${r.mode}</span>
+            ${!core.ok ? '<span class="badge core-warn">코어 미충족</span>' : ''}
+          </div>
+          <div class="day-sub">${timeText}${r.memo ? ` · ${r.memo}` : ''}</div>
+        </div>
+        <div class="day-right">
+          ${rightHtml}
+          <button class="btn-xs" data-edit="${r.date}">수정</button>
+          <button class="btn-xs" data-del="${r.date}">삭제</button>
+        </div>
+      `;
+      row.querySelector('[data-edit]').onclick = () => {
+        $('fDate').value = r.date;
+        setMode(r.mode || '근무', false);
+        $('fStart').value = r.start || '';
+        $('fEnd').value = r.end || '';
+        updatePreview();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      row.querySelector('[data-del]').onclick = () => {
+        localStorage.removeItem(PREFIX + r.date);
+        showToast('삭제했어요');
+        render();
+      };
+      listEl.appendChild(row);
+    });
+  }
+
+  function renderCalendar(records) {
+    const grid = $('calGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    WEEKDAYS.forEach((w, idx) => {
+      const h = document.createElement('div');
+      h.className = 'cal-head' + (idx === 0 ? ' sun' : (idx === 6 ? ' sat' : ''));
+      h.textContent = w;
+      grid.appendChild(h);
+    });
+
+    const recMap = new Map(records.map((r) => [r.date, r]));
+    const [y, m] = currentMonth.split('-').map(Number);
+    const firstDow = new Date(y, m - 1, 1).getDay();
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const today = todayStr();
+
+    for (let i = 0; i < firstDow; i++) {
+      const blank = document.createElement('div');
+      blank.className = 'cal-cell empty';
+      grid.appendChild(blank);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${currentMonth}-${String(d).padStart(2, '0')}`;
+      const dow = new Date(y, m - 1, d).getDay();
+      const rec = recMap.get(dateStr);
+      const cell = document.createElement('div');
+      let cls = 'cal-cell';
+      if (dow === 0) cls += ' sun';
+      if (dow === 6) cls += ' sat';
+      if (dateStr === today) cls += ' today';
+
+      let inner = `<div class="cal-num">${d}</div>`;
+      if (rec) {
+        const isWeekday = dow >= 1 && dow <= 5;
+        const hasStart = timeToMin(rec.start) !== null;
+        const hasEnd = timeToMin(rec.end) !== null;
+        const isComplete = hasStart && hasEnd && (Number(rec.netMinutes) || 0) > 0;
+        const core = checkCoreTime(rec.date, rec.mode, rec.start, rec.end);
+        if (!core.ok) cls += ' core-bad';
+        const tagCls = rec.mode === '재택' ? 'remote' : 'office';
+        inner += `<span class="cal-tag ${tagCls}">${rec.mode}</span>`;
+        if (isComplete) {
+          const delta = rec.netMinutes - (isWeekday ? 480 : 0);
+          const hDec = (rec.netMinutes / 60).toFixed(1).replace(/\.0$/, '');
+          inner += `<div class="cal-hm">${hDec}h</div>`;
+          inner += `<div class="cal-del ${delta < 0 ? 'neg' : 'pos'}">${fmtHM(delta, true).replace(' ', '')}</div>`;
+        } else if (hasStart) {
+          inner += `<div class="cal-hm">${rec.start}~</div>`;
+        } else if (hasEnd) {
+          inner += `<div class="cal-hm">~${rec.end}</div>`;
+        }
+      }
+      cell.className = cls;
+      cell.innerHTML = inner;
+      cell.onclick = () => {
+        $('fDate').value = dateStr;
+        loadFormForDate(dateStr);
+        $('fStart').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      grid.appendChild(cell);
+    }
+  }
+
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.onclick = () => setMode(btn.dataset.mode);
+  });
+
+  ['fStart', 'fEnd'].forEach((id) => {
+    $(id).oninput = () => {
+      formatTimeInput($(id));
+      updatePreview();
+    };
+    $(id).onchange = updatePreview;
+  });
+  function savePartialOrFull(part) {
+    const date = $('fDate').value || todayStr();
+    const existing = loadRecord(date) || {};
+    let start = existing.start || '';
+    let end = existing.end || '';
+
+    if (part === 'start' || part === 'both') {
+      const val = $('fStart').value.trim();
+      if (part === 'start' && timeToMin(val) === null) {
+        showToast('출근 시각 4자리를 입력해 주세요 (예: 0847)');
+        return;
+      }
+      if (val && timeToMin(val) === null) {
+        showToast('출근 시각 형식을 확인해 주세요 (예: 08:47)');
+        return;
+      }
+      start = val;
+    }
+
+    if (part === 'end' || part === 'both') {
+      const val = $('fEnd').value.trim();
+      if (part === 'end' && timeToMin(val) === null) {
+        showToast('퇴근 시각 4자리를 입력해 주세요 (예: 1813)');
+        return;
+      }
+      if (val && timeToMin(val) === null) {
+        showToast('퇴근 시각 형식을 확인해 주세요 (예: 18:13)');
+        return;
+      }
+      end = val;
+    }
+
+    if (part === 'both' && timeToMin(start) === null && timeToMin(end) === null) {
+      showToast('출근 또는 퇴근 시각을 입력해 주세요');
+      return;
+    }
+
+    let netMinutes = 0;
+    if (timeToMin(start) !== null && timeToMin(end) !== null) {
+      netMinutes = calcNetMinutes(selectedMode, start, end);
+      if (netMinutes <= 0) {
+        showToast('퇴근 시각을 출근 시각 이후로 맞춰 주세요');
+        return;
+      }
+    }
+
+    const entry = {
+      date,
+      mode: selectedMode,
+      start,
+      end,
+      netMinutes,
+      memo: existing.memo || '',
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(PREFIX + date, JSON.stringify(entry));
+    currentMonth = date.slice(0, 7);
+    if (part === 'start') {
+      showToast(`${date.slice(5)} 출근(${start}) 저장 완료`);
+    } else if (part === 'end') {
+      showToast(`${date.slice(5)} 퇴근(${end}) 저장 완료`);
+    } else {
+      showToast(`${date.slice(5)} 기록 저장 완료`);
+    }
+    render();
+  }
+
+  $('fDate').onchange = () => {
+    loadFormForDate($('fDate').value || todayStr());
+  };
+  $('fDate').oninput = updatePreview;
+
+  $('stampIn').onclick = () => {
+    const today = todayStr();
+    const now = nowTimeStr();
+    $('fDate').value = today;
+    loadFormForDate(today);
+    $('fStart').value = now;
+    updatePreview();
+    savePartialOrFull('start');
+  };
+
+  $('stampOut').onclick = () => {
+    const today = todayStr();
+    const now = nowTimeStr();
+    $('fDate').value = today;
+    loadFormForDate(today);
+    $('fEnd').value = now;
+    updatePreview();
+    savePartialOrFull('end');
+  };
+
+  $('saveStartBtn').onclick = () => savePartialOrFull('start');
+  $('saveEndBtn').onclick = () => savePartialOrFull('end');
+  $('saveBtn').onclick = () => savePartialOrFull('both');
+
+  $('holidayCount').onchange = () => {
+    const n = Math.max(0, Number($('holidayCount').value) || 0);
+    localStorage.setItem(CFG_PREFIX + currentMonth, JSON.stringify({ holidays: n }));
+    render();
+  };
+
+  $('prevMonth').onclick = () => {
+    const [y, m] = currentMonth.split('-').map(Number);
+    const d = new Date(y, m - 2, 1);
+    currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    render();
+  };
+
+  $('nextMonth').onclick = () => {
+    const [y, m] = currentMonth.split('-').map(Number);
+    const d = new Date(y, m, 1);
+    currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    render();
+  };
+
+  $('exportBtn').onclick = (ev) => {
+    ev.preventDefault();
+    const records = loadMonthRecords(currentMonth);
+    const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `worklog-${currentMonth}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  $('fDate').value = todayStr();
+  loadFormForDate(todayStr());
+  render();
+})();
+</script>
+</body>
+</html>
