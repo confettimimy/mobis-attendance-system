@@ -122,7 +122,7 @@
   }
   @media (min-width: 720px) {
     .kpi-grid {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
     }
   }
   .kpi {
@@ -196,6 +196,43 @@
     background: var(--remote);
     border-color: var(--remote);
     color: #fff;
+  }
+  .mode-btn.active[data-mode="휴가"] {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+  .leave-box {
+    display: none;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    background: var(--bg);
+    margin-bottom: 10px;
+  }
+  .leave-box.show {
+    display: block;
+  }
+  .leave-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .leave-btn {
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .leave-btn.active {
+    background: var(--ok-soft);
+    border-color: var(--ok);
+    color: var(--ok);
   }
 
   .time-split {
@@ -317,6 +354,37 @@
     font-family: inherit;
     font-size: 14px;
   }
+  .date-display-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .date-display-wrap input[type="date"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+  .date-display-icon {
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    display: inline-flex;
+  }
   .core-hint {
     margin-top: 10px;
     padding: 8px 10px;
@@ -390,7 +458,7 @@
   }
   .badge.office { background: var(--accent-soft); color: var(--accent); }
   .badge.remote { background: var(--remote-soft); color: var(--remote); }
-  .badge.leave { background: var(--surface-2); color: var(--ink-muted); }
+  .badge.leave { background: var(--ok-soft); color: var(--ok); }
   .badge.core-warn { background: var(--warn-soft); color: var(--warn); }
 
   .day-right {
@@ -532,6 +600,7 @@
   }
   .cal-tag.office { background: var(--accent-soft); color: var(--accent); }
   .cal-tag.remote { background: var(--remote-soft); color: var(--remote); }
+  .cal-tag.leave { background: var(--ok-soft); color: var(--ok); }
   .cal-hm {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
@@ -632,16 +701,34 @@
       <span style="font-size:12px;color:var(--ink-muted)" id="calcPreview">실근무 8h 00m</span>
     </div>
 
-    <div class="mode-group" id="modeGroup" style="display:grid;grid-template-columns:1fr 1fr;">
+    <div class="mode-group" id="modeGroup" style="display:grid;grid-template-columns:repeat(3, 1fr);">
       <button type="button" class="mode-btn active" data-mode="근무" style="text-align:center;">근무</button>
       <button type="button" class="mode-btn" data-mode="재택" style="text-align:center;">재택</button>
+      <button type="button" class="mode-btn" data-mode="휴가" style="text-align:center;">휴가</button>
+    </div>
+
+    <div class="leave-box" id="leaveBox">
+      <div class="time-box-head" style="margin-bottom:6px;">
+        <label>휴가 구분</label>
+      </div>
+      <div class="leave-group" id="leaveGroup">
+        <button type="button" class="leave-btn active" data-leave="종일휴가">종일휴가(8h)</button>
+        <button type="button" class="leave-btn" data-leave="오전반차">오전반차(4h)</button>
+        <button type="button" class="leave-btn" data-leave="오후반차">오후반차(4h)</button>
+      </div>
     </div>
 
     <div class="field" style="margin-bottom:10px;">
-      <label>날짜</label>
-      <input type="date" id="fDate">
+      <label for="fDate">날짜</label>
+      <div class="date-display-wrap">
+        <span id="fDateText">-</span>
+        <span class="date-display-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        <input type="date" id="fDate">
+      </div>
     </div>
-    <div class="time-split">
+    <div class="time-split" id="timeSplitWrap">
       <div class="time-box" id="startWrap">
         <div class="time-box-head">
           <label for="fStart">출근 시각 (예: 08:47)</label>
@@ -688,16 +775,11 @@
 
   <div class="kpi-grid">
     <div class="kpi">
-      <div class="kpi-label">현재 표준 대비 마일리지</div>
-      <div class="kpi-val" id="kpiStdMileage">0h 00m</div>
-      <div class="kpi-sub" id="kpiStdSub">오늘까지 표준 0h</div>
-    </div>
-    <div class="kpi">
       <div class="kpi-label">기록일 기준 마일리지</div>
       <div class="kpi-val" id="kpiMileage">0h 00m</div>
       <div class="kpi-sub" id="kpiMileageSub">기록 완료일 기준</div>
     </div>
-    <div class="kpi" style="grid-column: span 1;">
+    <div class="kpi">
       <div class="kpi-label">남은 평일 일평균</div>
       <div class="kpi-val" id="kpiDaily">8h 00m</div>
       <div class="kpi-sub" id="kpiRemainDays">남은 평일 -일</div>
@@ -765,6 +847,41 @@
 
   let currentMonth = todayStr().slice(0, 7);
   let selectedMode = '근무';
+  let selectedLeaveType = '종일휴가';
+
+  function leaveBonusMinutes(mode, leaveType) {
+    if (mode === '휴가') {
+      if (leaveType === '종일휴가') return 480;
+      if (leaveType === '오전반차' || leaveType === '오후반차') return 240;
+    }
+    if (mode === '연차') return 480;
+    if (mode === '반차') return 240;
+    return 0;
+  }
+
+  function isFullLeaveRecord(r) {
+    return (r.mode === '휴가' && r.leaveType === '종일휴가') || r.mode === '연차';
+  }
+
+  function isRecordComplete(r) {
+    if (isFullLeaveRecord(r)) return true;
+    return timeToMin(r.start) !== null && timeToMin(r.end) !== null && (Number(r.netMinutes) || 0) > 0;
+  }
+
+  function modeDisplayLabel(r) {
+    if (r.mode === '휴가') return r.leaveType || '휴가';
+    return r.mode;
+  }
+
+  function modeCalTagLabel(r) {
+    if (r.mode === '휴가') {
+      if (r.leaveType === '종일휴가') return '종일휴가';
+      if (r.leaveType === '오전반차') return '오전반차';
+      if (r.leaveType === '오후반차') return '오후반차';
+      return '휴가';
+    }
+    return r.mode;
+  }
 
   function showToast(msg) {
     const t = $('toast');
@@ -844,17 +961,28 @@
     return Math.max(0, (e - s) - lunch);
   }
 
-  function getCoreWindow(dateStr) {
+  function getCoreWindow(dateStr, mode, leaveType) {
     if (!dateStr) return null;
     const dow = new Date(dateStr + 'T00:00:00').getDay();
+    if (dow === 0 || dow === 6) return null;
+    if (mode === '휴가' && leaveType === '오전반차') {
+      if (dow >= 1 && dow <= 3) return { label: '오후 코어 13:00~16:00', start: 780, end: 960 };
+      return { label: '오후 코어 13:00~15:00', start: 780, end: 900 };
+    }
+    if (mode === '휴가' && leaveType === '오후반차') {
+      return { label: '오전 코어 10:00~12:00', start: 600, end: 720 };
+    }
     if (dow >= 1 && dow <= 3) return { label: '월~수 코어 10:00~16:00', start: 600, end: 960 };
     if (dow === 4 || dow === 5) return { label: '목·금 코어 10:00~15:00', start: 600, end: 900 };
     return null;
   }
 
-  function checkCoreTime(dateStr, mode, start, end) {
-    if (mode === '연차' || mode === '반차') return { ok: true, text: `${mode}는 코어타임 예외 적용` };
-    const win = getCoreWindow(dateStr);
+  function checkCoreTime(dateStr, mode, start, end, leaveType) {
+    if ((mode === '휴가' && (!leaveType || leaveType === '종일휴가')) || mode === '연차' || mode === '반차') {
+      const lbl = mode === '휴가' ? '종일휴가(8h)' : mode;
+      return { ok: true, text: `${lbl}는 코어타임 예외 적용` };
+    }
+    const win = getCoreWindow(dateStr, mode, leaveType);
     if (!win) return { ok: true, text: '주말 근무 (코어타임 없음)' };
     const s = timeToMin(start);
     const e = timeToMin(end);
@@ -937,6 +1065,9 @@
     const rec = loadRecord(date);
     if (rec) {
       setMode(rec.mode || '근무', false);
+      if (rec.mode === '휴가') {
+        setLeaveType(rec.leaveType || '종일휴가', false);
+      }
       $('fStart').value = rec.start || '';
       $('fEnd').value = rec.end || '';
       setExtraInputMinutes(rec.extraMinutes || 0);
@@ -948,31 +1079,80 @@
     updatePreview();
   }
 
+  const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  function updateDateDow(dateStr) {
+    const el = $('fDateText');
+    if (!el) return;
+    if (!dateStr) {
+      el.textContent = '-';
+      return;
+    }
+    const parts = dateStr.split('-');
+    const d = new Date(dateStr + 'T00:00:00');
+    if (parts.length !== 3 || Number.isNaN(d.getTime())) {
+      el.textContent = dateStr;
+      return;
+    }
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const day = Number(parts[2]);
+    const dow = DOW_KO[d.getDay()];
+    el.textContent = `${y}년 ${m}월 ${day}일 (${dow})`;
+  }
+
   function updatePreview() {
     const date = $('fDate').value || todayStr();
+    updateDateDow(date);
     const start = $('fStart').value;
     const end = $('fEnd').value;
     const extraMin = getExtraInputMinutes();
+    const leaveBonus = leaveBonusMinutes(selectedMode, selectedLeaveType);
     const s = timeToMin(start);
     const e = timeToMin(end);
-    if (s !== null && e !== null) {
+
+    if (selectedMode === '휴가' && selectedLeaveType === '종일휴가') {
+      const total = 480 + extraMin;
+      $('calcPreview').textContent = `인정 ${fmtHM(total)} (종일휴가 8h${extraMin > 0 ? ` + 추가 ${fmtHM(extraMin)}` : ''})`;
+    } else if (s !== null && e !== null) {
       const baseMins = calcNetMinutes(selectedMode, start, end);
-      const mins = baseMins + extraMin;
+      const mins = baseMins + leaveBonus + extraMin;
       const lunch = calcLunchMinutes(start, end);
-      const extraTag = extraMin > 0 ? ` · 추가 +${fmtHM(extraMin)}` : '';
-      $('calcPreview').textContent = `실근무 ${fmtHM(mins)}${lunch || extraTag ? ` (${lunch ? `점심 ${lunch}분 제외` : ''}${extraTag})` : ''}`;
+      const details = [];
+      if (leaveBonus > 0) details.push(`${selectedLeaveType} +${fmtHM(leaveBonus)}`);
+      if (lunch > 0) details.push(`점심 ${lunch}분 제외`);
+      if (extraMin > 0) details.push(`추가 +${fmtHM(extraMin)}`);
+      $('calcPreview').textContent = `인정 ${fmtHM(mins)}${details.length ? ` (${details.join(' · ')})` : ''}`;
     } else if (s !== null) {
-      $('calcPreview').textContent = `출근 ${start} (퇴근 미입력${extraMin > 0 ? ` · 추가 +${fmtHM(extraMin)}` : ''})`;
+      $('calcPreview').textContent = `출근 ${start}${leaveBonus > 0 ? ` · ${selectedLeaveType} +4h` : ''} (퇴근 미입력${extraMin > 0 ? ` · 추가 +${fmtHM(extraMin)}` : ''})`;
     } else if (e !== null) {
-      $('calcPreview').textContent = `퇴근 ${end} (출근 미입력${extraMin > 0 ? ` · 추가 +${fmtHM(extraMin)}` : ''})`;
+      $('calcPreview').textContent = `퇴근 ${end}${leaveBonus > 0 ? ` · ${selectedLeaveType} +4h` : ''} (출근 미입력${extraMin > 0 ? ` · 추가 +${fmtHM(extraMin)}` : ''})`;
+    } else if (leaveBonus > 0) {
+      $('calcPreview').textContent = `${selectedLeaveType} (+4h${extraMin > 0 ? ` · 추가 +${fmtHM(extraMin)}` : ''}) · 출퇴근 입력 가능`;
     } else {
       $('calcPreview').textContent = extraMin > 0 ? `추가 근무 +${fmtHM(extraMin)}` : '출근·퇴근 각각 입력 가능';
     }
 
-    const core = checkCoreTime(date, selectedMode, start, end);
+    const core = checkCoreTime(date, selectedMode, start, end, selectedLeaveType);
     const hint = $('coreHint');
     hint.textContent = core.text;
     hint.className = 'core-hint ' + (core.pending ? '' : (core.ok ? 'ok' : 'warn'));
+  }
+
+  function updateFormVisibility() {
+    const isLeave = selectedMode === '휴가';
+    const isFullLeave = (isLeave && selectedLeaveType === '종일휴가') || selectedMode === '연차';
+    $('leaveBox').classList.toggle('show', isLeave);
+    $('timeSplitWrap').style.display = isFullLeave ? 'none' : 'grid';
+    $('extraWrap').style.display = isFullLeave ? 'none' : 'block';
+  }
+
+  function setLeaveType(leaveType, refresh = true) {
+    selectedLeaveType = leaveType;
+    document.querySelectorAll('.leave-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.leave === leaveType);
+    });
+    updateFormVisibility();
+    if (refresh) updatePreview();
   }
 
   function setMode(mode, refresh = true) {
@@ -980,9 +1160,7 @@
     document.querySelectorAll('.mode-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.mode === mode);
     });
-    const isFullLeave = mode === '연차';
-    $('startWrap').style.opacity = isFullLeave ? '0.45' : '1';
-    $('endWrap').style.opacity = isFullLeave ? '0.45' : '1';
+    updateFormVisibility();
     if (refresh) updatePreview();
   }
 
@@ -1001,8 +1179,7 @@
     let expectedSoFarMins = 0;
     let completedCount = 0;
     records.forEach((r) => {
-      const hasBoth = timeToMin(r.start) !== null && timeToMin(r.end) !== null && (Number(r.netMinutes) || 0) > 0;
-      if (hasBoth) {
+      if (isRecordComplete(r)) {
         completedCount++;
         const dow = new Date(r.date + 'T00:00:00').getDay();
         if (dow >= 1 && dow <= 5) expectedSoFarMins += 480;
@@ -1012,15 +1189,6 @@
 
     const remainMins = Math.max(0, requiredMins - workedMins);
     const remainDays = Math.max(0, countRemainingWeekdays(currentMonth) - (Number(cfg.holidays) || 0));
-
-    const elapsedWeekdays = countElapsedWeekdays(currentMonth);
-    const stdSoFarDays = Math.min(requiredDays, elapsedWeekdays);
-    const stdSoFarMins = stdSoFarDays * 480;
-    const stdMileageMins = workedMins - stdSoFarMins;
-    const stdEl = $('kpiStdMileage');
-    stdEl.textContent = fmtHM(stdMileageMins, true);
-    stdEl.className = 'kpi-val ' + (stdMileageMins < 0 ? 'neg' : 'pos');
-    $('kpiStdSub').textContent = `누적 ${fmtHM(workedMins)} / 표준 ${Math.round(stdSoFarMins / 60)}h (${stdSoFarDays}일)`;
 
     const milEl = $('kpiMileage');
     milEl.textContent = fmtHM(mileageMins, true);
@@ -1036,7 +1204,7 @@
       $('kpiRemainDays').textContent = remainMins > 0 ? '추가 근무 필요' : '필수시간 달성';
     }
 
-    const coreIssues = records.filter((r) => !checkCoreTime(r.date, r.mode, r.start, r.end).ok).length;
+    const coreIssues = records.filter((r) => !checkCoreTime(r.date, r.mode, r.start, r.end, r.leaveType).ok).length;
     const banner = $('alertBanner');
     const alertText = $('alertText');
     if (!records.length || completedCount === 0) {
@@ -1058,7 +1226,8 @@
 
     const officeCnt = records.filter((r) => r.mode === '근무').length;
     const remoteCnt = records.filter((r) => r.mode === '재택').length;
-    $('workdaysSummary').textContent = `출근 ${officeCnt} · 재택 ${remoteCnt}`;
+    const leaveCnt = records.filter((r) => r.mode === '휴가' || r.mode === '연차' || r.mode === '반차').length;
+    $('workdaysSummary').textContent = `출근 ${officeCnt} · 재택 ${remoteCnt} · 휴가 ${leaveCnt}`;
 
     renderCalendar(records);
     renderTimeTable(records);
@@ -1076,17 +1245,26 @@
       const isWeekday = d.getDay() >= 1 && d.getDay() <= 5;
       const hasStart = timeToMin(r.start) !== null;
       const hasEnd = timeToMin(r.end) !== null;
-      const isComplete = hasStart && hasEnd && (Number(r.netMinutes) || 0) > 0;
+      const isFullLeave = isFullLeaveRecord(r);
+      const isComplete = isRecordComplete(r);
       const delta = isComplete ? (r.netMinutes - (isWeekday ? 480 : 0)) : 0;
       const badgeCls = r.mode === '재택' ? 'remote' : (r.mode === '근무' ? 'office' : 'leave');
-      const core = checkCoreTime(r.date, r.mode, r.start, r.end);
-      const lunchMin = isComplete ? calcLunchMinutes(r.start, r.end) : 0;
+      const core = checkCoreTime(r.date, r.mode, r.start, r.end, r.leaveType);
+      const lunchMin = (hasStart && hasEnd) ? calcLunchMinutes(r.start, r.end) : 0;
+      const leaveBonus = leaveBonusMinutes(r.mode, r.leaveType);
 
       const extraMin = Number(r.extraMinutes) || 0;
       const extraText = extraMin > 0 ? ` · 추가 +${fmtHM(extraMin)}` : '';
-      const timeText = isComplete
-        ? `${r.start} ~ ${r.end} (점심 ${lunchMin}분 제외${extraText})`
-        : `${hasStart ? r.start : '(출근 미입력)'} ~ ${hasEnd ? r.end : '(퇴근 미입력)'}${extraText}`;
+      let timeText = '';
+      if (isFullLeave) {
+        timeText = `종일휴가 8h 00m 인정${extraText}`;
+      } else if (hasStart && hasEnd) {
+        const leaveNote = leaveBonus > 0 ? `${r.leaveType} +4h · ` : '';
+        timeText = `${r.start} ~ ${r.end} (${leaveNote}점심 ${lunchMin}분 제외${extraText})`;
+      } else {
+        const leaveNote = leaveBonus > 0 ? `${r.leaveType} +4h · ` : '';
+        timeText = `${leaveNote}${hasStart ? r.start : '(출근 미입력)'} ~ ${hasEnd ? r.end : '(퇴근 미입력)'}${extraText}`;
+      }
 
       const rightHtml = isComplete
         ? `
@@ -1096,7 +1274,7 @@
           </div>`
         : `
           <div>
-            <div class="day-hours" style="color:var(--ink-muted);font-size:12px;">${hasStart ? '출근 기록됨' : '퇴근 기록됨'}</div>
+            <div class="day-hours" style="color:var(--ink-muted);font-size:12px;">${hasStart ? '출근 기록됨' : (hasEnd ? '퇴근 기록됨' : '반차 등록됨')}</div>
           </div>`;
 
       const row = document.createElement('div');
@@ -1105,7 +1283,7 @@
         <div class="day-left">
           <div class="day-date">
             <span>${r.date.slice(5)} (${dow})</span>
-            <span class="badge ${badgeCls}">${r.mode}</span>
+            <span class="badge ${badgeCls}">${modeDisplayLabel(r)}</span>
             ${!core.ok ? '<span class="badge core-warn">코어 미충족</span>' : ''}
           </div>
           <div class="day-sub">${timeText}${r.memo ? ` · ${r.memo}` : ''}</div>
@@ -1119,6 +1297,9 @@
       row.querySelector('[data-edit]').onclick = () => {
         $('fDate').value = r.date;
         setMode(r.mode || '근무', false);
+        if (r.mode === '휴가') {
+          setLeaveType(r.leaveType || '종일휴가', false);
+        }
         $('fStart').value = r.start || '';
         $('fEnd').value = r.end || '';
         setExtraInputMinutes(r.extraMinutes || 0);
@@ -1172,15 +1353,18 @@
         const isWeekday = dow >= 1 && dow <= 5;
         const hasStart = timeToMin(rec.start) !== null;
         const hasEnd = timeToMin(rec.end) !== null;
-        const isComplete = hasStart && hasEnd && (Number(rec.netMinutes) || 0) > 0;
-        const core = checkCoreTime(rec.date, rec.mode, rec.start, rec.end);
+        const isFullLeave = isFullLeaveRecord(rec);
+        const isComplete = isRecordComplete(rec);
+        const core = checkCoreTime(rec.date, rec.mode, rec.start, rec.end, rec.leaveType);
         if (!core.ok) cls += ' core-bad';
-        const tagCls = rec.mode === '재택' ? 'remote' : 'office';
-        inner += `<span class="cal-tag ${tagCls}">${rec.mode}</span>`;
+        const tagCls = rec.mode === '재택' ? 'remote' : (rec.mode === '근무' ? 'office' : 'leave');
+        inner += `<span class="cal-tag ${tagCls}">${modeCalTagLabel(rec)}</span>`;
         if (isComplete) {
           const delta = rec.netMinutes - (isWeekday ? 480 : 0);
           const hDec = (rec.netMinutes / 60).toFixed(1).replace(/\.0$/, '');
-          inner += `<div class="cal-times">${rec.start}<br>${rec.end}</div>`;
+          if (!isFullLeave && hasStart && hasEnd) {
+            inner += `<div class="cal-times">${rec.start}<br>${rec.end}</div>`;
+          }
           inner += `<div class="cal-hm">${hDec}h</div>`;
           inner += `<div class="cal-del ${delta < 0 ? 'neg' : 'pos'}">${fmtHM(delta, true).replace(' ', '')}</div>`;
         } else if (hasStart) {
@@ -1217,7 +1401,7 @@
       const hasStart = timeToMin(r.start) !== null;
       const hasEnd = timeToMin(r.end) !== null;
       const extraMin = Number(r.extraMinutes) || 0;
-      const isComplete = hasStart && hasEnd && (Number(r.netMinutes) || 0) > 0;
+      const isComplete = isRecordComplete(r);
       const badgeCls = r.mode === '재택' ? 'remote' : (r.mode === '근무' ? 'office' : 'leave');
 
       const startStr = hasStart ? r.start : '-';
@@ -1228,7 +1412,7 @@
       rowsHtml += `
         <tr>
           <td class="mono">${r.date.slice(5)}(${dow})</td>
-          <td><span class="badge ${badgeCls}">${r.mode}</span></td>
+          <td><span class="badge ${badgeCls}">${modeDisplayLabel(r)}</span></td>
           <td class="t-time ${hasStart ? '' : 't-muted'}">${startStr}</td>
           <td class="t-time ${hasEnd ? '' : 't-muted'}">${endStr}</td>
           <td class="mono num ${extraMin > 0 ? '' : 't-muted'}">${extraStr}</td>
@@ -1258,6 +1442,10 @@
     btn.onclick = () => setMode(btn.dataset.mode);
   });
 
+  document.querySelectorAll('.leave-btn').forEach((btn) => {
+    btn.onclick = () => setLeaveType(btn.dataset.leave);
+  });
+
   ['fStart', 'fEnd'].forEach((id) => {
     $(id).oninput = () => {
       formatTimeInput($(id));
@@ -1271,6 +1459,31 @@
     let start = existing.start || '';
     let end = existing.end || '';
     let extraMinutes = Number(existing.extraMinutes) || 0;
+    const isLeave = selectedMode === '휴가';
+    const leaveType = isLeave ? selectedLeaveType : '';
+    const leaveBonus = leaveBonusMinutes(selectedMode, leaveType);
+
+    if (isLeave && leaveType === '종일휴가') {
+      start = '';
+      end = '';
+      extraMinutes = 0;
+      const entry = {
+        date,
+        mode: '휴가',
+        leaveType: '종일휴가',
+        start: '',
+        end: '',
+        extraMinutes: 0,
+        netMinutes: 480,
+        memo: existing.memo || '',
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(PREFIX + date, JSON.stringify(entry));
+      currentMonth = date.slice(0, 7);
+      showToast(`${date.slice(5)} 종일휴가(8h) 저장 완료`);
+      render();
+      return;
+    }
 
     if (part === 'start' || part === 'both') {
       const val = $('fStart').value.trim();
@@ -1302,26 +1515,27 @@
       extraMinutes = getExtraInputMinutes();
     }
 
-    if (part === 'both' && timeToMin(start) === null && timeToMin(end) === null && extraMinutes <= 0) {
+    if (part === 'both' && timeToMin(start) === null && timeToMin(end) === null && extraMinutes <= 0 && leaveBonus <= 0) {
       showToast('출근·퇴근 시각 또는 추가 근무를 입력해 주세요');
       return;
     }
 
-    let netMinutes = 0;
+    let netMinutes = leaveBonus;
     if (timeToMin(start) !== null && timeToMin(end) !== null) {
       const baseMinutes = calcNetMinutes(selectedMode, start, end);
       if (baseMinutes <= 0) {
         showToast('퇴근 시각을 출근 시각 이후로 맞춰 주세요');
         return;
       }
-      netMinutes = baseMinutes + extraMinutes;
+      netMinutes = baseMinutes + leaveBonus + extraMinutes;
     } else if (extraMinutes > 0) {
-      netMinutes = extraMinutes;
+      netMinutes = leaveBonus + extraMinutes;
     }
 
     const entry = {
       date,
       mode: selectedMode,
+      leaveType,
       start,
       end,
       extraMinutes,
@@ -1337,6 +1551,8 @@
       showToast(`${date.slice(5)} 퇴근(${end}) 저장 완료`);
     } else if (part === 'extra') {
       showToast(extraMinutes > 0 ? `${date.slice(5)} 추가 근무(+${fmtHM(extraMinutes)}) 저장 완료` : `${date.slice(5)} 추가 근무 초기화 완료`);
+    } else if (isLeave) {
+      showToast(`${date.slice(5)} ${leaveType}(4h) 저장 완료`);
     } else {
       showToast(`${date.slice(5)} 기록 저장 완료`);
     }
